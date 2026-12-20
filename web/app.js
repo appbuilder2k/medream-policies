@@ -4,7 +4,7 @@ const SUPABASE_URL = "https://yepwfsafrxksijtqkbfl.supabase.co";
 const SUPABASE_ANON_KEY =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InllcHdmc2Fmcnhrc2lqdHFrYmZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNTM5NTQsImV4cCI6MjExMjkyOTk1NH0.wJd97Ub8lGgFiUuSUV2Uaa4dgmzJLzioZiyrWZltwY8";
 
-// Optional Stripe Payment Links (add your live Stripe Payment Link URLs when ready)
+// Paste your live Stripe Payment Links here when ready (prefilled_email & client_reference_id are appended automatically)
 const STRIPE_PAYMENT_LINKS = {
   CARE_PLUS: "",
   CARE_PRO: "",
@@ -15,12 +15,15 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const state = {
   user: null,
   planTier: "FREE",
+  activeView: "landing", // "landing" | "dashboard"
+  pendingCheckoutPlan: null, // "CARE_PLUS" | "CARE_PRO" | null
   people: [],
   medicines: [],
   callLogs: [],
   optedOutNumbers: new Set(),
   isSignUpMode: false,
   selectedCheckoutPlan: "CARE_PLUS",
+  editingPersonLocalId: null,
   otpTargetPerson: null,
 };
 
@@ -44,16 +47,60 @@ function goSlide(idx) {
 }
 setInterval(() => goSlide(slideIndex + 1), 4500);
 
-// Modals
+// Navigation helpers
+window.showLanding = () => {
+  state.activeView = "landing";
+  renderApp();
+};
+window.showDashboard = () => {
+  if (!state.user) {
+    openAuthModal(false);
+    return;
+  }
+  state.activeView = "dashboard";
+  renderApp();
+};
+window.openAppDownloadModal = () => $("app-modal").classList.remove("hidden");
+window.closeModal = (id) => $(id).classList.add("hidden");
+
+// Unified conversion funnels
+window.startFreeFlow = () => {
+  state.pendingCheckoutPlan = null;
+  if (state.user) {
+    showDashboard();
+  } else {
+    openAuthModal(true);
+  }
+};
+
+window.startPaidFlow = (plan) => {
+  state.selectedCheckoutPlan = plan;
+  if (state.user) {
+    openCheckoutModal(plan);
+  } else {
+    state.pendingCheckoutPlan = plan;
+    openAuthModal(true);
+  }
+};
+
 window.openAuthModal = (signUp = false) => {
   state.isSignUpMode = signUp;
   $("auth-title").textContent = signUp ? "Create MeDream Account" : "Sign In to MeDream";
   $("auth-name-wrap").classList.toggle("hidden", !signUp);
   $("auth-terms-wrap").classList.toggle("hidden", !signUp);
   $("auth-email-label").textContent = signUp ? "Email" : "Email or Username";
-  $("btn-auth-submit").textContent = signUp ? "Create Account" : "Sign In";
+  $("btn-auth-submit").textContent = signUp ? "Create Account & Continue" : "Sign In";
   $("btn-auth-toggle").textContent = signUp ? "Already have an account? Sign In" : "Need an account? Sign Up";
   $("auth-msg").textContent = "";
+
+  const banner = $("auth-intent-banner");
+  if (state.pendingCheckoutPlan) {
+    const label = state.pendingCheckoutPlan === "CARE_PRO" ? "Care Pro ($19.99/mo)" : "Care Plus ($9.99/mo)";
+    banner.textContent = `Step 1 of 2: Sign in or create an account for ${label}`;
+    banner.classList.remove("hidden");
+  } else {
+    banner.classList.add("hidden");
+  }
   $("auth-modal").classList.remove("hidden");
 };
 window.closeAuthModal = () => $("auth-modal").classList.add("hidden");
@@ -65,24 +112,64 @@ window.openCheckoutModal = (plan) => {
   $("checkout-plan-desc").textContent = isPro
     ? "Up to 10 care profiles, 150 real Phone Calls/month, and 4 auto-retries (Reg. $49.99/mo)."
     : "Up to 4 care profiles, 60 real Phone Calls/month, and 2 auto-retries (Reg. $24.99/mo).";
+  $("checkout-account-email").textContent = state.user?.email || "Not signed in";
+
+  const hasStripe = Boolean(STRIPE_PAYMENT_LINKS[plan]);
+  $("checkout-stripe-status").innerHTML = hasStripe
+    ? "You will be redirected to Stripe's encrypted checkout. Your plan activates on this account immediately after payment."
+    : "Stripe Payment Link is ready to be connected in <code>web/app.js</code> (<code>STRIPE_PAYMENT_LINKS</code>). Meanwhile you can use your 5 free Phone Call trials on the Dashboard.";
+  $("btn-checkout-pay").textContent = hasStripe
+    ? `Pay ${isPro ? "$19.99/mo" : "$9.99/mo"} via Stripe`
+    : "Stripe Checkout Not Linked Yet (Use Dashboard)";
   $("checkout-modal").classList.remove("hidden");
 };
 window.closeCheckoutModal = () => $("checkout-modal").classList.add("hidden");
-window.closeModal = (id) => $(id).classList.add("hidden");
 
-$("santa-banner").onclick = () => openCheckoutModal("CARE_PLUS");
-$("btn-nav-signin").onclick = () => openAuthModal(false);
-$("btn-nav-signup").onclick = () => openAuthModal(true);
-$("btn-hero-start").onclick = () => openAuthModal(true);
+$("santa-banner").onclick = () => startPaidFlow("CARE_PLUS");
+$("nav-brand").onclick = (e) => {
+  e.preventDefault();
+  showLanding();
+};
+$("btn-nav-signin").onclick = () => {
+  state.pendingCheckoutPlan = null;
+  openAuthModal(false);
+};
+$("btn-nav-signup").onclick = () => startFreeFlow();
+$("btn-hero-start").onclick = () => startFreeFlow();
 $("btn-auth-toggle").onclick = () => openAuthModal(!state.isSignUpMode);
+$("btn-tab-home").onclick = () => showLanding();
+$("btn-tab-dash").onclick = () => showDashboard();
+$("btn-nav-upgrade").onclick = () => {
+  showLanding();
+  document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" });
+};
+$("btn-dash-upgrade").onclick = () => {
+  showLanding();
+  document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" });
+};
+$("btn-goto-dash-from-landing").onclick = () => showDashboard();
 
-$("btn-checkout-proceed").onclick = () => {
-  const link = STRIPE_PAYMENT_LINKS[state.selectedCheckoutPlan];
-  if (link) {
-    window.open(link, "_blank");
+$("btn-checkout-pay").onclick = () => {
+  const baseUrl = STRIPE_PAYMENT_LINKS[state.selectedCheckoutPlan];
+  if (baseUrl) {
+    const sep = baseUrl.includes("?") ? "&" : "?";
+    const emailParam = state.user?.email ? `prefilled_email=${encodeURIComponent(state.user.email)}&` : "";
+    const refParam = state.user?.id ? `client_reference_id=${encodeURIComponent(state.user.id)}` : "";
+    window.open(`${baseUrl}${sep}${emailParam}${refParam}`, "_blank");
   } else {
     closeCheckoutModal();
-    openAuthModal(true);
+    showDashboard();
+  }
+};
+
+$("btn-checkout-refresh").onclick = async () => {
+  await loadDashboardData();
+  renderApp();
+  if (state.planTier !== "FREE") {
+    closeCheckoutModal();
+    showDashboard();
+  } else {
+    alert("Plan is still Free. Once Stripe payment completes, tap Refresh again.");
   }
 };
 
@@ -100,12 +187,27 @@ function sanitizeE164(raw) {
   return digits ? "+" + digits : "";
 }
 
-// Auth submit
+$("btn-forgot-pwd").onclick = async () => {
+  const email = $("auth-email").value.trim().toLowerCase();
+  if (!email || !email.includes("@")) {
+    $("auth-msg").textContent = "Enter your registered email address first.";
+    return;
+  }
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  $("auth-msg").textContent = error
+    ? error.message
+    : "Password reset link sent to your email.";
+};
+
 $("btn-auth-submit").onclick = async () => {
   $("auth-msg").textContent = "";
   let email = $("auth-email").value.trim().toLowerCase();
   const password = $("auth-password").value;
-  if (!state.isSignUpMode && email && !email.includes("@")) {
+  if (!email || password.length < 6) {
+    $("auth-msg").textContent = "Enter email and password (min 6 characters).";
+    return;
+  }
+  if (!state.isSignUpMode && !email.includes("@")) {
     email = `${email}@medream.app`;
   }
   if (state.isSignUpMode) {
@@ -114,6 +216,10 @@ $("btn-auth-submit").onclick = async () => {
       return;
     }
     const name = $("auth-name").value.trim();
+    if (!name) {
+      $("auth-msg").textContent = "Please enter your name.";
+      return;
+    }
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -133,11 +239,20 @@ $("btn-auth-submit").onclick = async () => {
     if (data.user) await onSignedIn(data.user);
   }
   closeAuthModal();
+
+  if (state.pendingCheckoutPlan) {
+    const plan = state.pendingCheckoutPlan;
+    state.pendingCheckoutPlan = null;
+    openCheckoutModal(plan);
+  }
 };
 
 $("btn-signout").onclick = async () => {
   await supabase.auth.signOut();
   state.user = null;
+  state.planTier = "FREE";
+  state.activeView = "landing";
+  state.pendingCheckoutPlan = null;
   state.people = [];
   state.medicines = [];
   state.callLogs = [];
@@ -147,6 +262,7 @@ $("btn-signout").onclick = async () => {
 
 async function onSignedIn(user) {
   state.user = user;
+  state.activeView = state.pendingCheckoutPlan ? "landing" : "dashboard";
   await loadDashboardData();
   renderApp();
 }
@@ -176,16 +292,19 @@ function planLabel(tier) {
 
 function renderApp() {
   const authed = !!state.user;
-  $("landing-view").classList.toggle("hidden", authed);
-  $("dashboard-view").classList.toggle("hidden", !authed);
+  const showDash = authed && state.activeView === "dashboard";
+  $("landing-view").classList.toggle("hidden", showDash);
+  $("dashboard-view").classList.toggle("hidden", !showDash);
   $("nav-guest").classList.toggle("hidden", authed);
   $("nav-authed").classList.toggle("hidden", !authed);
+
   if (!authed) return;
 
   $("user-plan-badge").textContent = planLabel(state.planTier);
   $("user-email-label").textContent = state.user.email || "";
+  $("btn-nav-upgrade").classList.toggle("hidden", state.planTier === "CARE_PRO");
+  $("btn-dash-upgrade").classList.toggle("hidden", state.planTier === "CARE_PRO");
 
-  // People list
   const peopleEl = $("people-list");
   peopleEl.innerHTML = state.people.length
     ? state.people
@@ -200,8 +319,10 @@ function renderApp() {
               <span style="font-size:13px;color:var(--muted);">${p.phone || "No phone"} • ${p.voice_language || "EN"}</span>
               ${optedOut ? `<div style="margin-top:6px;"><span class="pill pill-rose">Unsubscribed • Calls Blocked</span> <button class="btn btn-sm btn-outline" onclick="openOtpModal('${p.phone}','${p.voice_language || "EN"}','${p.name}')">Re-enable via Voice OTP</button></div>` : ""}
             </div>
-            <div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
               ${p.phone && !optedOut ? `<button class="btn btn-primary btn-sm" onclick="triggerCall(${p.local_id})">Call Now</button>` : ""}
+              <button class="btn btn-outline btn-sm" onclick="editPerson(${p.local_id})">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deletePerson(${p.local_id})">Remove</button>
             </div>
           </div>
         </div>`;
@@ -209,7 +330,6 @@ function renderApp() {
         .join("")
     : `<p style="color:var(--muted);font-size:14px;">No care profiles yet. Click "+ Add Person" to start.</p>`;
 
-  // Call logs
   const logsEl = $("call-logs-list");
   logsEl.innerHTML = state.callLogs.length
     ? state.callLogs
@@ -234,7 +354,6 @@ function renderApp() {
         .join("")
     : `<p style="color:var(--muted);font-size:14px;">No cloud calls recorded yet.</p>`;
 
-  // Medicines
   const medsEl = $("medicines-list");
   const pMap = Object.fromEntries(state.people.map((p) => [p.local_id, p.name]));
   medsEl.innerHTML = state.medicines.length
@@ -246,7 +365,10 @@ function renderApp() {
           <strong>${m.name}</strong> (${m.dosage}) • ${pMap[m.person_id] || "Profile"}<br/>
           <span style="font-size:13px;color:var(--muted);">${String(m.hour).padStart(2, "0")}:${String(m.minute).padStart(2, "0")} • ${m.alert_mode === "CALL_VOICE" ? "Phone Call" : m.alert_mode}</span>
         </div>
-        <span class="pill ${m.is_active ? "pill-emerald" : "pill-rose"}">${m.is_active ? "Active" : "Inactive"}</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="pill ${m.is_active ? "pill-emerald" : "pill-rose"}">${m.is_active ? "Active" : "Inactive"}</span>
+          <button class="btn btn-danger btn-sm" onclick="deleteMedicine(${m.local_id})">Delete</button>
+        </div>
       </div>`,
         )
         .join("")
@@ -259,8 +381,36 @@ $("btn-refresh-all").onclick = async () => {
 };
 
 $("btn-add-person").onclick = () => {
+  state.editingPersonLocalId = null;
+  $("person-modal-title").textContent = "Add Care Profile";
+  $("p-name").value = "";
+  $("p-relation").value = "Mother";
+  $("p-phone").value = "";
+  $("p-lang").value = "EN";
+  $("p-greeting").value = "";
   $("person-msg").textContent = "";
   $("person-modal").classList.remove("hidden");
+};
+
+window.editPerson = (localId) => {
+  const p = state.people.find((x) => x.local_id === localId);
+  if (!p) return;
+  state.editingPersonLocalId = localId;
+  $("person-modal-title").textContent = `Edit ${p.name}`;
+  $("p-name").value = p.name || "";
+  $("p-relation").value = p.relation || "Mother";
+  $("p-phone").value = p.phone || "";
+  $("p-lang").value = p.voice_language || "EN";
+  $("p-greeting").value = p.custom_call_message || "";
+  $("person-msg").textContent = "";
+  $("person-modal").classList.remove("hidden");
+};
+
+window.deletePerson = async (localId) => {
+  if (!confirm("Remove this care profile?")) return;
+  await supabase.from("person_profiles").delete().eq("user_id", state.user.id).eq("local_id", localId);
+  await loadDashboardData();
+  renderApp();
 };
 
 $("btn-save-person").onclick = async () => {
@@ -270,20 +420,28 @@ $("btn-save-person").onclick = async () => {
     $("person-msg").textContent = "Name is required.";
     return;
   }
-  if (phone && state.people.some((p) => sanitizeE164(p.phone) === phone)) {
+  if (
+    phone &&
+    state.people.some((p) => p.local_id !== state.editingPersonLocalId && sanitizeE164(p.phone) === phone)
+  ) {
     $("person-msg").textContent = "This phone number is already used by another profile.";
     return;
   }
-  const nextId = state.people.reduce((m, p) => Math.max(m, p.local_id || 0), 0) + 1;
-  const { error } = await supabase.from("person_profiles").insert({
-    user_id: state.user.id,
-    local_id: nextId,
-    name,
-    relation: $("p-relation").value,
-    phone,
-    voice_language: $("p-lang").value,
-    custom_call_message: $("p-greeting").value.trim(),
-  });
+  const localId =
+    state.editingPersonLocalId ?? state.people.reduce((m, p) => Math.max(m, p.local_id || 0), 0) + 1;
+
+  const { error } = await supabase.from("person_profiles").upsert(
+    {
+      user_id: state.user.id,
+      local_id: localId,
+      name,
+      relation: $("p-relation").value,
+      phone,
+      voice_language: $("p-lang").value,
+      custom_call_message: $("p-greeting").value.trim(),
+    },
+    { onConflict: "user_id,local_id" },
+  );
   if (error) {
     $("person-msg").textContent = error.message;
     return;
@@ -298,9 +456,7 @@ $("btn-add-medicine").onclick = () => {
     alert("Add a person profile first.");
     return;
   }
-  $("m-person").innerHTML = state.people
-    .map((p) => `<option value="${p.local_id}">${p.name}</option>`)
-    .join("");
+  $("m-person").innerHTML = state.people.map((p) => `<option value="${p.local_id}">${p.name}</option>`).join("");
   $("med-msg").textContent = "";
   $("med-modal").classList.remove("hidden");
 };
@@ -321,8 +477,8 @@ $("btn-save-med").onclick = async () => {
     dosage: $("m-dosage").value.trim() || "1 Dose",
     vertical: "CUSTOM",
     instruction: "ANY_TIME",
-    hour: h || 8,
-    minute: min || 0,
+    hour: Number.isFinite(h) ? h : 8,
+    minute: Number.isFinite(min) ? min : 0,
     alert_mode: $("m-mode").value,
     is_active: true,
     stock_count: 30,
@@ -332,6 +488,12 @@ $("btn-save-med").onclick = async () => {
     return;
   }
   closeModal("med-modal");
+  await loadDashboardData();
+  renderApp();
+};
+
+window.deleteMedicine = async (localId) => {
+  await supabase.from("medicines").delete().eq("user_id", state.user.id).eq("local_id", localId);
   await loadDashboardData();
   renderApp();
 };
@@ -420,7 +582,6 @@ $("btn-verify-otp").onclick = async () => {
   }
 };
 
-// Auto restore session
 supabase.auth.getSession().then(({ data }) => {
   if (data.session?.user) onSignedIn(data.session.user);
 });

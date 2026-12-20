@@ -15,7 +15,7 @@
 
   <nav class="nav">
     <div class="nav-inner">
-      <a href="#top" class="brand">
+      <a href="#top" class="brand" id="nav-brand">
         <span class="brand-badge">M</span>
         <span>MeDream</span>
       </a>
@@ -26,6 +26,9 @@
         <button class="btn btn-primary btn-sm" id="btn-nav-signup">Start Free</button>
       </div>
       <div class="nav-links hidden" id="nav-authed">
+        <button class="btn btn-outline btn-sm" id="btn-tab-home">Plans &amp; Home</button>
+        <button class="btn btn-outline btn-sm" id="btn-tab-dash">Dashboard</button>
+        <button class="btn btn-primary btn-sm" id="btn-nav-upgrade">Upgrade</button>
         <span class="pill pill-teal" id="user-plan-badge">Free</span>
         <span id="user-email-label" style="font-size:13px;color:var(--muted);"></span>
         <button class="btn btn-outline btn-sm" id="btn-signout">Sign Out</button>
@@ -34,26 +37,27 @@
   </nav>
 
   <main class="container" id="top">
-    <!-- PUBLIC LANDING VIEW -->
+    <!-- PUBLIC LANDING / PLANS VIEW -->
     <div id="landing-view">
       <section class="hero">
         <div>
           <span class="hero-tag">WORKS ON ANY MOBILE OR KEYPAD PHONE</span>
           <h1>Never Miss a Loved One's Dose.</h1>
           <p>
-            Configure diabetes tablets, glaucoma eye drops, and BP schedules from your browser or Android phone.
+            Configure diabetes tablets, glaucoma eye drops, and BP schedules in seconds.
             MeDream places real <strong>Phone Call</strong> reminders in your parent's language—no smartphone required on their side.
+            Use the Android app for local Voice Alarms &amp; daily phone alerts.
           </p>
           <div class="hero-actions">
-            <button class="btn" style="background:#fff;color:var(--teal);" id="btn-hero-start">Try 5 Phone Calls Free</button>
-            <a href="#pricing" class="btn" style="background:rgba(255,255,255,0.16);color:#fff;">View Plans</a>
+            <button class="btn" style="background:#fff;color:var(--teal);" id="btn-hero-start">Start 5 Phone Calls Free</button>
+            <a href="#pricing" class="btn" style="background:rgba(255,255,255,0.16);color:#fff;">View Plans &amp; Subscribe</a>
           </div>
         </div>
         <div class="hero-card">
           <strong>Live Interactive IVR Call Flow</strong>
           <ul>
             <li>Plays your custom personal greeting first</li>
-            <li>Speaks in 13+ global &amp; regional languages (English, Spanish, French, German, Arabic, Chinese, Hindi &amp; more)</li>
+            <li>Speaks in global &amp; regional languages (English, Spanish, French, German, Arabic, Chinese, Hindi &amp; more)</li>
             <li><strong>Press 1</strong> to confirm dose taken</li>
             <li><strong>Press 2</strong> to request a callback retry</li>
             <li><strong>Press 9</strong> to unsubscribe anytime (anti-spam protected)</li>
@@ -69,33 +73,33 @@
               <div>
                 <span class="slide-badge" style="background:#ffe4e6;color:#d64550;">CHRISTMAS SANTA SALE</span>
                 <h3 style="color:#b91c1c;">Care Plus $9.99/mo (Reg. $24.99)</h3>
-                <p>Lock in intro pricing for real Phone Calls, auto-retries, and up to 4 care profiles.</p>
+                <p>Subscribe here, then sign into the MeDream Android app—your plan unlocks everywhere.</p>
               </div>
-              <button class="btn btn-primary btn-sm" style="background:#d64550;" onclick="openCheckoutModal('CARE_PLUS')">Claim Offer</button>
+              <button class="btn btn-primary btn-sm" style="background:#d64550;" onclick="startPaidFlow('CARE_PLUS')">Claim Offer</button>
             </div>
             <div class="slide" style="background:#e6f4f3;">
               <div>
                 <span class="slide-badge" style="background:#cceae8;color:#0e7c7b;">KEYPAD PHONE FRIENDLY</span>
                 <h3 style="color:#0e7c7b;">No Smartphone Needed for Parents</h3>
-                <p>We call their regular mobile or landline and log their Press 1 confirmation live.</p>
+                <p>Real Phone Calls reach regular mobiles or landlines and log Press 1 confirmations live.</p>
               </div>
-              <button class="btn btn-primary btn-sm" onclick="openAuthModal(true)">Start Free</button>
+              <button class="btn btn-primary btn-sm" onclick="startFreeFlow()">Start Free</button>
             </div>
             <div class="slide" style="background:#e6f4ea;">
               <div>
                 <span class="slide-badge" style="background:#ceead6;color:#137333;">REGIONAL VOICE IVR</span>
-                <h3 style="color:#137333;">13 Global &amp; Regional Languages</h3>
+                <h3 style="color:#137333;">Global &amp; Regional Languages</h3>
                 <p>English, Spanish, French, German, Portuguese, Arabic, Chinese, Malay, Hindi &amp; South Indian languages.</p>
               </div>
-              <button class="btn btn-outline btn-sm" onclick="openAuthModal(true)">Configure Now</button>
+              <button class="btn btn-outline btn-sm" onclick="startPaidFlow('CARE_PLUS')">Choose Plan</button>
             </div>
             <div class="slide" style="background:#eff6ff;">
               <div>
-                <span class="slide-badge" style="background:#dbeafe;color:#1d4ed8;">STRICT PRIVACY &amp; COMPLIANCE</span>
-                <h3 style="color:#1d4ed8;">Instant Opt-Out &amp; Voice OTP Re-enable</h3>
-                <p>Recipients can press 9 anytime; re-enabling requires a rate-limited Voice OTP.</p>
+                <span class="slide-badge" style="background:#dbeafe;color:#1d4ed8;">ANDROID APP + WEB SYNC</span>
+                <h3 style="color:#1d4ed8;">Use the Android App for Daily Alarms</h3>
+                <p>Phone Calls run from the cloud; install the Android app for spoken Voice Alarms &amp; snooze alerts.</p>
               </div>
-              <button class="btn btn-outline btn-sm" onclick="openAuthModal(true)">Create Account</button>
+              <a class="btn btn-outline btn-sm" href="#get-app">Get Android App</a>
             </div>
           </div>
           <div class="carousel-dots" id="carousel-dots"></div>
@@ -105,7 +109,7 @@
       <!-- PRICING -->
       <section class="section" id="pricing">
         <h2 class="section-title">Simple, Transparent Plans</h2>
-        <p class="section-sub">Start with 5 free Phone Call trials. Upgrade anytime with secure SSL checkout.</p>
+        <p class="section-sub">Subscribe on the web and use the exact same account in the MeDream Android app.</p>
         <div class="grid-3">
           <div class="card">
             <span class="pill pill-teal">STARTER</span>
@@ -117,10 +121,10 @@
             <ul class="feature-list">
               <li>1 care profile</li>
               <li>5 free Phone Call trials</li>
-              <li>5 free Voice Alarm trials (Android)</li>
+              <li>5 free Voice Alarm trials (Android app)</li>
               <li>Daily adherence tracking</li>
             </ul>
-            <button class="btn btn-outline" style="width:100%;" onclick="openAuthModal(true)">Start Free</button>
+            <button class="btn btn-outline" style="width:100%;" onclick="startFreeFlow()">Start Free</button>
           </div>
 
           <div class="card highlight">
@@ -135,9 +139,9 @@
               <li>Up to 4 care profiles</li>
               <li>Up to 60 real Phone Calls / month</li>
               <li>Up to 2 auto-retries if unanswered</li>
-              <li>Cloud backup &amp; multi-device sync</li>
+              <li>Cloud backup &amp; Android app sync</li>
             </ul>
-            <button class="btn btn-primary" style="width:100%;" onclick="openCheckoutModal('CARE_PLUS')">Get Care Plus • $9.99</button>
+            <button class="btn btn-primary" style="width:100%;" onclick="startPaidFlow('CARE_PLUS')">Get Care Plus • $9.99</button>
           </div>
 
           <div class="card best-value">
@@ -152,9 +156,29 @@
               <li>Up to 10 people (families, clinics &amp; agencies)</li>
               <li>Up to 150 real Phone Calls / month</li>
               <li>Up to 4 auto-retries if unreachable</li>
-              <li>Priority support &amp; full cloud sync</li>
+              <li>Priority support &amp; Android app sync</li>
             </ul>
-            <button class="btn btn-primary" style="width:100%;background:var(--rose);" onclick="openCheckoutModal('CARE_PRO')">Go Care Pro • $19.99</button>
+            <button class="btn btn-primary" style="width:100%;background:var(--rose);" onclick="startPaidFlow('CARE_PRO')">Go Care Pro • $19.99</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANDROID APP HANDOFF -->
+      <section class="section" id="get-app">
+        <div class="card" style="background:var(--teal-soft);border-color:var(--teal);">
+          <div class="row-between">
+            <div style="flex:1;min-width:240px;">
+              <span class="pill pill-teal">MOBILE APP</span>
+              <h3 style="margin:8px 0 4px;">Need Spoken Alarms on Your Phone?</h3>
+              <p style="margin:0;color:var(--muted);font-size:14px;">
+                Cloud <strong>Phone Calls</strong> work automatically from your account without an app.
+                For local <strong>Voice Alarms</strong>, Snooze, and offline ringtone alerts, sign into the MeDream Android app with your same email &amp; password.
+              </p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="openAppDownloadModal()">Get Android App</button>
+              <button class="btn btn-outline btn-sm" id="btn-goto-dash-from-landing">Open Web Dashboard</button>
+            </div>
           </div>
         </div>
       </section>
@@ -162,6 +186,21 @@
 
     <!-- SIGNED-IN DASHBOARD VIEW -->
     <div id="dashboard-view" class="hidden">
+      <div class="card" style="background:var(--teal-soft);border-color:var(--teal);margin-bottom:16px;">
+        <div class="row-between">
+          <div>
+            <strong style="color:var(--teal);">Your Account Syncs Directly with the MeDream Android App</strong>
+            <div style="font-size:13px;color:var(--muted);margin-top:2px;">
+              Phone Calls run from the cloud. Install the Android app for local Voice Alarms &amp; daily schedule notifications.
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="btn-dash-upgrade">Upgrade / Plans</button>
+            <button class="btn btn-outline btn-sm" onclick="openAppDownloadModal()">Get Android App</button>
+          </div>
+        </div>
+      </div>
+
       <div class="row-between" style="margin-bottom:16px;">
         <div>
           <h2 class="section-title" style="margin:0;">Care Dashboard</h2>
@@ -198,10 +237,11 @@
   <!-- AUTH MODAL -->
   <div class="modal-backdrop hidden" id="auth-modal">
     <div class="modal">
-      <div class="row-between" style="margin-bottom:12px;">
+      <div class="row-between" style="margin-bottom:8px;">
         <h3 style="margin:0;" id="auth-title">Sign In to MeDream</h3>
         <button class="btn btn-sm btn-outline" onclick="closeAuthModal()">✕</button>
       </div>
+      <div id="auth-intent-banner" class="pill pill-teal hidden" style="margin-bottom:10px;"></div>
       <div class="field hidden" id="auth-name-wrap">
         <label>Your Name</label>
         <input type="text" id="auth-name" placeholder="e.g. Alex" />
@@ -222,37 +262,63 @@
       </div>
       <div id="auth-msg" class="error-msg"></div>
       <button class="btn btn-primary" style="width:100%;" id="btn-auth-submit">Sign In</button>
-      <div style="text-align:center;margin-top:12px;">
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap;">
         <button class="btn btn-sm btn-outline" id="btn-auth-toggle">Need an account? Sign Up</button>
+        <button class="btn btn-sm btn-outline" id="btn-forgot-pwd">Forgot Password?</button>
       </div>
     </div>
   </div>
 
-  <!-- CHECKOUT MODAL -->
+  <!-- SECURE CHECKOUT MODAL -->
   <div class="modal-backdrop hidden" id="checkout-modal">
     <div class="modal">
       <div class="row-between" style="margin-bottom:10px;">
         <h3 style="margin:0;" id="checkout-plan-title">Care Plus Checkout</h3>
         <button class="btn btn-sm btn-outline" onclick="closeCheckoutModal()">✕</button>
       </div>
-      <p id="checkout-plan-desc" style="color:var(--muted);font-size:14px;"></p>
-      <div class="card" style="background:var(--teal-soft);border-color:var(--teal);margin:12px 0;">
-        <strong style="color:var(--teal);">🔒 256-Bit SSL Secure Checkout</strong>
-        <p style="margin:6px 0 0;font-size:13px;color:var(--text);">
-          Start with <strong>5 free Phone Calls</strong> right now, or complete Stripe subscription checkout once your Stripe Payment Link is connected.
-        </p>
+      <p id="checkout-plan-desc" style="color:var(--muted);font-size:14px;margin-top:0;"></p>
+      <div style="font-size:13px;color:var(--text);margin-bottom:10px;">
+        Account to activate: <strong id="checkout-account-email">—</strong>
       </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn btn-primary" style="flex:1;" id="btn-checkout-proceed">Continue to Account / Trial</button>
+      <div class="card" style="background:var(--teal-soft);border-color:var(--teal);margin:10px 0 14px;">
+        <strong style="color:var(--teal);">256-Bit SSL Secure Payment</strong>
+        <p id="checkout-stripe-status" style="margin:6px 0 0;font-size:13px;color:var(--text);"></p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-primary" style="width:100%;" id="btn-checkout-pay">Proceed to Secure Payment</button>
+        <button class="btn btn-outline" style="width:100%;" id="btn-checkout-refresh">I Completed Payment • Refresh Plan</button>
+        <button class="btn btn-outline btn-sm" style="width:100%;" onclick="closeCheckoutModal();showDashboard();">Open Dashboard (Use 5 Free Calls)</button>
       </div>
     </div>
   </div>
 
-  <!-- ADD PERSON MODAL -->
+  <!-- ANDROID APP DOWNLOAD MODAL -->
+  <div class="modal-backdrop hidden" id="app-modal">
+    <div class="modal">
+      <div class="row-between" style="margin-bottom:10px;">
+        <h3 style="margin:0;">Get the MeDream Android App</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('app-modal')">✕</button>
+      </div>
+      <p style="font-size:14px;color:var(--muted);margin-top:0;">
+        Install MeDream on your Android phone for local spoken Voice Alarms, snooze reminders, and full-screen dose alerts.
+        Sign in with the exact same account to sync your plan and profiles automatically.
+      </p>
+      <div class="card" style="background:var(--bg);margin-bottom:12px;">
+        <strong style="font-size:14px;">Store Availability</strong>
+        <ul class="feature-list" style="margin:8px 0 0;">
+          <li>Google Play Store &amp; Samsung Galaxy Store — rolling out soon</li>
+          <li>Web Dashboard — live right now for configuring Phone Calls</li>
+        </ul>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="closeModal('app-modal')">Got It</button>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT PERSON MODAL -->
   <div class="modal-backdrop hidden" id="person-modal">
     <div class="modal">
       <div class="row-between" style="margin-bottom:10px;">
-        <h3 style="margin:0;">Add / Edit Care Profile</h3>
+        <h3 style="margin:0;" id="person-modal-title">Add Care Profile</h3>
         <button class="btn btn-sm btn-outline" onclick="closeModal('person-modal')">✕</button>
       </div>
       <div class="field"><label>Name</label><input id="p-name" placeholder="e.g. Mom, Dad" /></div>
