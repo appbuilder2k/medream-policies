@@ -9,14 +9,14 @@
 </head>
 <body>
   <div class="santa-bar" id="santa-banner">
-    Christmas Santa Sale: Care Plus $9.99/mo (Reg. $24.99) • Care Pro $19.99/mo (Reg. $49.99)
-    <span class="claim">Claim</span>
+    <span id="santa-banner-text">Payments Live Soon • Join Waitlist for 60% Off Launch Offers</span>
+    <span class="claim" id="santa-banner-cta">Join Waitlist</span>
   </div>
 
   <nav class="nav">
     <div class="nav-inner">
       <a href="#top" class="brand" id="nav-brand">
-        <span class="brand-badge">M</span>
+        <span class="brand-badge">R</span>
         <span>RingMyMed</span>
       </a>
       <div class="nav-links" id="nav-guest">
@@ -41,7 +41,7 @@
     <div id="landing-view">
       <section class="hero">
         <div>
-          <span class="hero-tag">WORKS ON ANY MOBILE OR KEYPAD PHONE</span>
+          <span class="hero-tag" id="hero-status-pill">PAYMENTS LIVE SOON • JOIN WAITLIST FOR LAUNCH OFFERS</span>
           <h1>Never Miss a Loved One's Dose.</h1>
           <p>
             Configure diabetes tablets, glaucoma eye drops, and BP schedules in seconds.
@@ -141,7 +141,7 @@
               <li>Up to 2 auto-retries if unanswered</li>
               <li>Cloud backup &amp; Android app sync</li>
             </ul>
-            <button class="btn btn-primary" style="width:100%;" onclick="startPaidFlow('CARE_PLUS')">Get Care Plus • $9.99</button>
+            <button class="btn btn-primary" style="width:100%;" id="btn-plan-plus" onclick="startPaidFlow('CARE_PLUS')">Join Waitlist • Lock $9.99/mo</button>
           </div>
 
           <div class="card best-value">
@@ -158,7 +158,7 @@
               <li>Up to 4 auto-retries if unreachable</li>
               <li>Priority support &amp; Android app sync</li>
             </ul>
-            <button class="btn btn-primary" style="width:100%;background:var(--rose);" onclick="startPaidFlow('CARE_PRO')">Go Care Pro • $19.99</button>
+            <button class="btn btn-primary" style="width:100%;background:var(--rose);" id="btn-plan-pro" onclick="startPaidFlow('CARE_PRO')">Join Waitlist • Lock $19.99/mo</button>
           </div>
         </div>
       </section>
@@ -281,14 +281,22 @@
         Account to activate: <strong id="checkout-account-email">—</strong>
       </div>
       <div class="card" style="background:var(--teal-soft);border-color:var(--teal);margin:10px 0 14px;">
-        <strong style="color:var(--teal);">256-Bit SSL Secure Payment</strong>
+        <strong style="color:var(--teal);" id="checkout-badge-title">Payments Live Soon • Early-Bird Waitlist</strong>
         <p id="checkout-stripe-status" style="margin:6px 0 0;font-size:13px;color:var(--text);"></p>
       </div>
-      <div style="display:flex;flex-direction:column;gap:8px;">
+      <div id="checkout-waitlist-wrap" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;">
+        <div class="field" style="margin-bottom:4px;">
+          <label>Email for Launch Offer</label>
+          <input id="waitlist-email" type="email" placeholder="you@example.com" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" id="btn-join-waitlist">Join Waitlist &amp; Lock 60% Off</button>
+        <div id="waitlist-msg" class="info-msg" style="margin:0;"></div>
+      </div>
+      <div id="checkout-live-wrap" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
         <button class="btn btn-primary" style="width:100%;" id="btn-checkout-pay">Proceed to Secure Payment</button>
         <button class="btn btn-outline" style="width:100%;" id="btn-checkout-refresh">I Completed Payment • Refresh Plan</button>
-        <button class="btn btn-outline btn-sm" style="width:100%;" onclick="closeCheckoutModal();showDashboard();">Open Dashboard (Use 5 Free Calls)</button>
       </div>
+      <button class="btn btn-outline btn-sm" style="width:100%;margin-top:8px;" onclick="closeCheckoutModal();showDashboard();">Open Dashboard (Use 5 Free Calls)</button>
     </div>
   </div>
 

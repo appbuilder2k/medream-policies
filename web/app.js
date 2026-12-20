@@ -4,17 +4,13 @@ const SUPABASE_URL = "https://yepwfsafrxksijtqkbfl.supabase.co";
 const SUPABASE_ANON_KEY =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InllcHdmc2Fmcnhrc2lqdHFrYmZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNTM5NTQsImV4cCI6MjExMjkyOTk1NH0.wJd97Ub8lGgFiUuSUV2Uaa4dgmzJLzioZiyrWZltwY8";
 
-// Paste your live Stripe Payment Links here when ready (prefilled_email & client_reference_id are appended automatically)
-const STRIPE_PAYMENT_LINKS = {
-  CARE_PLUS: "",
-  CARE_PRO: "",
-};
-
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const state = {
   user: null,
   planTier: "FREE",
+  paymentsLive: false,
+  badgeText: "Payments Live Soon • Join Waitlist for 60% Off",
   activeView: "landing", // "landing" | "dashboard"
   pendingCheckoutPlan: null, // "CARE_PLUS" | "CARE_PRO" | null
   people: [],
@@ -75,6 +71,10 @@ window.startFreeFlow = () => {
 
 window.startPaidFlow = (plan) => {
   state.selectedCheckoutPlan = plan;
+  if (!state.paymentsLive) {
+    openCheckoutModal(plan);
+    return;
+  }
   if (state.user) {
     openCheckoutModal(plan);
   } else {
@@ -112,12 +112,25 @@ window.openCheckoutModal = (plan) => {
   $("checkout-plan-desc").textContent = isPro
     ? "Up to 10 care profiles, 150 real Phone Calls/month, and 4 auto-retries (Reg. $49.99/mo)."
     : "Up to 4 care profiles, 60 real Phone Calls/month, and 2 auto-retries (Reg. $24.99/mo).";
-  $("checkout-account-email").textContent = state.user?.email || "Not signed in";
+  $("checkout-account-email").textContent = state.user?.email || "Guest (no sign-in needed for waitlist)";
 
-  $("checkout-stripe-status").innerHTML =
-    "You will be redirected to Dodo Payments' encrypted checkout. Your plan activates on this account immediately after payment.";
-  $("btn-checkout-pay").disabled = false;
-  $("btn-checkout-pay").textContent = `Pay ${isPro ? "$19.99/mo" : "$9.99/mo"} Securely`;
+  const live = Boolean(state.paymentsLive);
+  $("checkout-waitlist-wrap").classList.toggle("hidden", live);
+  $("checkout-live-wrap").classList.toggle("hidden", !live);
+
+  if (live) {
+    $("checkout-badge-title").textContent = "256-Bit SSL Secure Payment";
+    $("checkout-stripe-status").innerHTML =
+      "You will be redirected to Dodo Payments' encrypted checkout. Your plan activates on this account immediately after payment.";
+    $("btn-checkout-pay").disabled = false;
+    $("btn-checkout-pay").textContent = `Pay ${isPro ? "$19.99/mo" : "$9.99/mo"} Securely`;
+  } else {
+    $("checkout-badge-title").textContent = "Payments Live Soon • Early-Bird Waitlist";
+    $("checkout-stripe-status").innerHTML =
+      "Live payments are being finalized. Join the waitlist below to lock in <strong>60% off launch pricing</strong>—meanwhile, start free on the Dashboard with 5 Phone Call trials.";
+    $("waitlist-email").value = state.user?.email || "";
+    $("waitlist-msg").textContent = "";
+  }
   $("checkout-modal").classList.remove("hidden");
 };
 window.closeCheckoutModal = () => $("checkout-modal").classList.add("hidden");
@@ -146,16 +159,39 @@ $("btn-dash-upgrade").onclick = () => {
 };
 $("btn-goto-dash-from-landing").onclick = () => showDashboard();
 
-$("btn-checkout-pay").onclick = async () => {
-  const plan = state.selectedCheckoutPlan;
-  const baseUrl = STRIPE_PAYMENT_LINKS[plan];
-  if (baseUrl) {
-    const sep = baseUrl.includes("?") ? "&" : "?";
-    const emailParam = state.user?.email ? `prefilled_email=${encodeURIComponent(state.user.email)}&` : "";
-    const refParam = state.user?.id ? `client_reference_id=${encodeURIComponent(state.user.id)}` : "";
-    window.open(`${baseUrl}${sep}${emailParam}${refParam}`, "_blank");
+$("btn-join-waitlist").onclick = async () => {
+  const email = ($("waitlist-email").value || "").trim().toLowerCase();
+  if (!email || !email.includes("@")) {
+    $("waitlist-msg").style.color = "var(--rose)";
+    $("waitlist-msg").textContent = "Please enter a valid email address.";
     return;
   }
+  const btn = $("btn-join-waitlist");
+  btn.disabled = true;
+  btn.textContent = "Joining...";
+  try {
+    const { error } = await supabase.from("waitlist_leads").insert({
+      email,
+      plan_interest: state.selectedCheckoutPlan || "CARE_PLUS",
+      source: "web",
+      user_id: state.user?.id || null,
+    });
+    if (error && error.code !== "23505") {
+      $("waitlist-msg").style.color = "var(--rose)";
+      $("waitlist-msg").textContent = error.message;
+    } else {
+      $("waitlist-msg").style.color = "var(--teal)";
+      $("waitlist-msg").textContent =
+        "You're on the VIP Waitlist! We'll email you the moment live payments open.";
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Join Waitlist & Lock 60% Off";
+  }
+};
+
+$("btn-checkout-pay").onclick = async () => {
+  const plan = state.selectedCheckoutPlan;
 
   const btn = $("btn-checkout-pay");
   const prevLabel = btn.textContent;
@@ -616,6 +652,41 @@ $("btn-verify-otp").onclick = async () => {
     renderApp();
   }
 };
+
+async function loadAppFlags() {
+  try {
+    const { data } = await supabase
+      .from("app_flags")
+      .select("payments_live, badge_text")
+      .eq("id", 1)
+      .maybeSingle();
+    if (data) {
+      state.paymentsLive = Boolean(data.payments_live);
+      if (data.badge_text) state.badgeText = data.badge_text;
+    }
+  } catch (_) {}
+  applyPaymentModeUi();
+}
+
+function applyPaymentModeUi() {
+  const live = Boolean(state.paymentsLive);
+  if (live) {
+    $("santa-banner-text").textContent =
+      "Launch Offer: Care Plus $9.99/mo (Reg. $24.99) • Care Pro $19.99/mo (Reg. $49.99)";
+    $("santa-banner-cta").textContent = "Claim";
+    $("hero-status-pill").textContent = "WORKS ON ANY MOBILE OR KEYPAD PHONE";
+    $("btn-plan-plus").textContent = "Get Care Plus • $9.99";
+    $("btn-plan-pro").textContent = "Go Care Pro • $19.99";
+  } else {
+    $("santa-banner-text").textContent = state.badgeText;
+    $("santa-banner-cta").textContent = "Join Waitlist";
+    $("hero-status-pill").textContent = "PAYMENTS LIVE SOON • JOIN WAITLIST FOR LAUNCH OFFERS";
+    $("btn-plan-plus").textContent = "Join Waitlist • Lock $9.99/mo";
+    $("btn-plan-pro").textContent = "Join Waitlist • Lock $19.99/mo";
+  }
+}
+
+loadAppFlags();
 
 supabase.auth.getSession().then(async ({ data }) => {
   const params = new URLSearchParams(window.location.search);
