@@ -189,11 +189,26 @@ $("btn-dash-upgrade").onclick = () => {
 };
 $("btn-goto-dash-from-landing").onclick = () => showDashboard();
 
+function validateWaitlistEmail(raw) {
+  const email = (raw || "").trim().toLowerCase();
+  if (!email) return "Please enter your email address.";
+  const emailRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
+  if (!emailRegex.test(email) || email.includes("..")) {
+    return "Please enter a valid email address (e.g. name@example.com).";
+  }
+  const [local, domain] = email.split("@");
+  if ((domain === "gmail.com" || domain === "googlemail.com") && local.split("+")[0].length < 6) {
+    return `Gmail addresses must have at least 6 characters before @${domain}.`;
+  }
+  return null;
+}
+
 $("btn-join-waitlist").onclick = async () => {
   const email = ($("waitlist-email").value || "").trim().toLowerCase();
-  if (!email || !email.includes("@")) {
+  const validationError = validateWaitlistEmail(email);
+  if (validationError) {
     $("waitlist-msg").style.color = "var(--rose)";
-    $("waitlist-msg").textContent = "Please enter a valid email address.";
+    $("waitlist-msg").textContent = validationError;
     return;
   }
   const btn = $("btn-join-waitlist");

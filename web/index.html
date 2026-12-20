@@ -176,7 +176,8 @@
               </p>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button class="btn btn-primary btn-sm" onclick="openAppDownloadModal()">Get Android App</button>
+              <a class="btn btn-primary btn-sm" href="downloads/ringmymed-android.apk" download="RingMyMed.apk">Download Android APK (1.5 MB)</a>
+              <button class="btn btn-outline btn-sm" onclick="openAppDownloadModal()">Install Guide</button>
               <button class="btn btn-outline btn-sm" id="btn-goto-dash-from-landing">Open Web Dashboard</button>
             </div>
           </div>
@@ -321,13 +322,17 @@
         Sign in with the exact same account to sync your plan and profiles automatically.
       </p>
       <div class="card" style="background:var(--bg);margin-bottom:12px;">
-        <strong style="font-size:14px;">Store Availability</strong>
+        <strong style="font-size:14px;">Download &amp; Store Availability</strong>
         <ul class="feature-list" style="margin:8px 0 0;">
-          <li>Google Play Store &amp; Samsung Galaxy Store — rolling out soon</li>
+          <li>Direct Android APK (v1.0.0, 1.5 MB) — available below</li>
+          <li>Uptodown &amp; Amazon Appstore — submitted for review (Google Play coming soon)</li>
           <li>Web Dashboard — live right now for configuring Phone Calls</li>
         </ul>
       </div>
-      <button class="btn btn-primary" style="width:100%;" onclick="closeModal('app-modal')">Got It</button>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <a class="btn btn-primary" style="width:100%;text-align:center;" href="downloads/ringmymed-android.apk" download="RingMyMed.apk">Download RingMyMed.apk (1.5 MB)</a>
+        <button class="btn btn-outline" style="width:100%;" onclick="closeModal('app-modal')">Close</button>
+      </div>
     </div>
   </div>
 
