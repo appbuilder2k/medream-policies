@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeDream — Voice & Phone Call Medicine Care for Loved Ones</title>
+  <meta name="description" content="Schedule daily medicine reminders from your phone and reach parents on any mobile or keypad phone with localized Phone Call IVR confirmation." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="santa-bar" id="santa-banner">
+    Christmas Santa Sale: Care Plus $9.99/mo (Reg. $24.99) • Care Pro $19.99/mo (Reg. $49.99)
+    <span class="claim">Claim</span>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">M</span>
+        <span>MeDream</span>
+      </a>
+      <div class="nav-links" id="nav-guest">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <button class="btn btn-outline btn-sm" id="btn-nav-signin">Sign In</button>
+        <button class="btn btn-primary btn-sm" id="btn-nav-signup">Start Free</button>
+      </div>
+      <div class="nav-links hidden" id="nav-authed">
+        <span class="pill pill-teal" id="user-plan-badge">Free</span>
+        <span id="user-email-label" style="font-size:13px;color:var(--muted);"></span>
+        <button class="btn btn-outline btn-sm" id="btn-signout">Sign Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" id="top">
+    <!-- PUBLIC LANDING VIEW -->
+    <div id="landing-view">
+      <section class="hero">
+        <div>
+          <span class="hero-tag">WORKS ON ANY MOBILE OR KEYPAD PHONE</span>
+          <h1>Never Miss a Loved One's Dose.</h1>
+          <p>
+            Configure diabetes tablets, glaucoma eye drops, and BP schedules from your browser or Android phone.
+            MeDream places real <strong>Phone Call</strong> reminders in your parent's language—no smartphone required on their side.
+          </p>
+          <div class="hero-actions">
+            <button class="btn" style="background:#fff;color:var(--teal);" id="btn-hero-start">Try 5 Phone Calls Free</button>
+            <a href="#pricing" class="btn" style="background:rgba(255,255,255,0.16);color:#fff;">View Plans</a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <strong>Live Interactive IVR Call Flow</strong>
+          <ul>
+            <li>Plays your custom personal greeting first</li>
+            <li>Speaks in English, Telugu, Hindi, Tamil, Kannada, or Malayalam</li>
+            <li><strong>Press 1</strong> to confirm dose taken</li>
+            <li><strong>Press 2</strong> to request a callback retry</li>
+            <li><strong>Press 9</strong> to unsubscribe anytime (anti-spam protected)</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- AUTO-SLIDING CAROUSEL -->
+      <section class="section" id="features">
+        <div class="carousel-wrap">
+          <div class="carousel-track" id="carousel-track">
+            <div class="slide" style="background:#fff1f2;">
+              <div>
+                <span class="slide-badge" style="background:#ffe4e6;color:#d64550;">CHRISTMAS SANTA SALE</span>
+                <h3 style="color:#b91c1c;">Care Plus $9.99/mo (Reg. $24.99)</h3>
+                <p>Lock in intro pricing for real Phone Calls, auto-retries, and up to 4 care profiles.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" style="background:#d64550;" onclick="openCheckoutModal('CARE_PLUS')">Claim Offer</button>
+            </div>
+            <div class="slide" style="background:#e6f4f3;">
+              <div>
+                <span class="slide-badge" style="background:#cceae8;color:#0e7c7b;">KEYPAD PHONE FRIENDLY</span>
+                <h3 style="color:#0e7c7b;">No Smartphone Needed for Parents</h3>
+                <p>We call their regular mobile or landline and log their Press 1 confirmation live.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openAuthModal(true)">Start Free</button>
+            </div>
+            <div class="slide" style="background:#e6f4ea;">
+              <div>
+                <span class="slide-badge" style="background:#ceead6;color:#137333;">REGIONAL VOICE IVR</span>
+                <h3 style="color:#137333;">6 Languages with Native Accents</h3>
+                <p>English, Telugu, Hindi, Tamil, Kannada &amp; Malayalam configured per person.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="openAuthModal(true)">Configure Now</button>
+            </div>
+            <div class="slide" style="background:#eff6ff;">
+              <div>
+                <span class="slide-badge" style="background:#dbeafe;color:#1d4ed8;">STRICT PRIVACY &amp; COMPLIANCE</span>
+                <h3 style="color:#1d4ed8;">Instant Opt-Out &amp; Voice OTP Re-enable</h3>
+                <p>Recipients can press 9 anytime; re-enabling requires a rate-limited Voice OTP.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="openAuthModal(true)">Create Account</button>
+            </div>
+          </div>
+          <div class="carousel-dots" id="carousel-dots"></div>
+        </div>
+      </section>
+
+      <!-- PRICING -->
+      <section class="section" id="pricing">
+        <h2 class="section-title">Simple, Transparent Plans</h2>
+        <p class="section-sub">Start with 5 free Phone Call trials. Upgrade anytime with secure SSL checkout.</p>
+        <div class="grid-3">
+          <div class="card">
+            <span class="pill pill-teal">STARTER</span>
+            <h3 style="margin:10px 0 0;">Free</h3>
+            <div class="price-row">
+              <span class="price">$0</span>
+              <span style="color:var(--muted);font-size:13px;">forever</span>
+            </div>
+            <ul class="feature-list">
+              <li>1 care profile</li>
+              <li>5 free Phone Call trials</li>
+              <li>5 free Voice Alarm trials (Android)</li>
+              <li>Daily adherence tracking</li>
+            </ul>
+            <button class="btn btn-outline" style="width:100%;" onclick="openAuthModal(true)">Start Free</button>
+          </div>
+
+          <div class="card highlight">
+            <span class="pill pill-teal">MOST POPULAR</span>
+            <h3 style="margin:10px 0 0;color:var(--teal);">Care Plus</h3>
+            <div class="price-row">
+              <span class="price">$9.99</span>
+              <span class="price-old">$24.99</span>
+              <span style="color:var(--muted);font-size:13px;">/ month</span>
+            </div>
+            <ul class="feature-list">
+              <li>Up to 4 care profiles</li>
+              <li>Up to 60 real Phone Calls / month</li>
+              <li>Up to 2 auto-retries if unanswered</li>
+              <li>Cloud backup &amp; multi-device sync</li>
+            </ul>
+            <button class="btn btn-primary" style="width:100%;" onclick="openCheckoutModal('CARE_PLUS')">Get Care Plus • $9.99</button>
+          </div>
+
+          <div class="card best-value">
+            <span class="pill pill-rose">BEST VALUE</span>
+            <h3 style="margin:10px 0 0;color:var(--rose);">Care Pro</h3>
+            <div class="price-row">
+              <span class="price">$19.99</span>
+              <span class="price-old">$49.99</span>
+              <span style="color:var(--muted);font-size:13px;">/ month</span>
+            </div>
+            <ul class="feature-list">
+              <li>Up to 10 people (families, clinics &amp; agencies)</li>
+              <li>Up to 150 real Phone Calls / month</li>
+              <li>Up to 4 auto-retries if unreachable</li>
+              <li>Priority support &amp; full cloud sync</li>
+            </ul>
+            <button class="btn btn-primary" style="width:100%;background:var(--rose);" onclick="openCheckoutModal('CARE_PRO')">Go Care Pro • $19.99</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- SIGNED-IN DASHBOARD VIEW -->
+    <div id="dashboard-view" class="hidden">
+      <div class="row-between" style="margin-bottom:16px;">
+        <div>
+          <h2 class="section-title" style="margin:0;">Care Dashboard</h2>
+          <p class="section-sub" style="margin:2px 0 0;">Manage people, trigger real Phone Calls, and review IVR confirmations.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="btn-add-person">+ Add Person</button>
+          <button class="btn btn-outline btn-sm" id="btn-add-medicine">+ Add Medicine</button>
+        </div>
+      </div>
+
+      <div class="grid-3" style="grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="card">
+          <div class="row-between">
+            <h3 style="margin:0;">People Under Care</h3>
+            <button class="btn btn-outline btn-sm" id="btn-refresh-all">Refresh</button>
+          </div>
+          <div id="people-list"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0;">Call History &amp; IVR Responses</h3>
+          <div id="call-logs-list"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h3 style="margin:0;">Scheduled Medicines</h3>
+        <div id="medicines-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-backdrop hidden" id="auth-modal">
+    <div class="modal">
+      <div class="row-between" style="margin-bottom:12px;">
+        <h3 style="margin:0;" id="auth-title">Sign In to MeDream</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeAuthModal()">✕</button>
+      </div>
+      <div class="field hidden" id="auth-name-wrap">
+        <label>Your Name</label>
+        <input type="text" id="auth-name" placeholder="e.g. Alex" />
+      </div>
+      <div class="field">
+        <label id="auth-email-label">Email or Username</label>
+        <input type="text" id="auth-email" placeholder="you@example.com" />
+      </div>
+      <div class="field">
+        <label>Password (min 6 chars)</label>
+        <input type="password" id="auth-password" placeholder="••••••" />
+      </div>
+      <div class="field hidden" id="auth-terms-wrap">
+        <label style="display:flex;align-items:flex-start;gap:8px;font-weight:400;">
+          <input type="checkbox" id="auth-terms" style="width:auto;margin-top:3px;" />
+          <span>I agree to the <a href="https://appbuilder2k.github.io/medream-policies/terms.html" target="_blank">Terms</a>, <a href="https://appbuilder2k.github.io/medream-policies/privacy.html" target="_blank">Privacy Policy</a>, and non-medical disclaimer.</span>
+        </label>
+      </div>
+      <div id="auth-msg" class="error-msg"></div>
+      <button class="btn btn-primary" style="width:100%;" id="btn-auth-submit">Sign In</button>
+      <div style="text-align:center;margin-top:12px;">
+        <button class="btn btn-sm btn-outline" id="btn-auth-toggle">Need an account? Sign Up</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT MODAL -->
+  <div class="modal-backdrop hidden" id="checkout-modal">
+    <div class="modal">
+      <div class="row-between" style="margin-bottom:10px;">
+        <h3 style="margin:0;" id="checkout-plan-title">Care Plus Checkout</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeCheckoutModal()">✕</button>
+      </div>
+      <p id="checkout-plan-desc" style="color:var(--muted);font-size:14px;"></p>
+      <div class="card" style="background:var(--teal-soft);border-color:var(--teal);margin:12px 0;">
+        <strong style="color:var(--teal);">🔒 256-Bit SSL Secure Checkout</strong>
+        <p style="margin:6px 0 0;font-size:13px;color:var(--text);">
+          Start with <strong>5 free Phone Calls</strong> right now, or complete Stripe subscription checkout once your Stripe Payment Link is connected.
+        </p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" style="flex:1;" id="btn-checkout-proceed">Continue to Account / Trial</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD PERSON MODAL -->
+  <div class="modal-backdrop hidden" id="person-modal">
+    <div class="modal">
+      <div class="row-between" style="margin-bottom:10px;">
+        <h3 style="margin:0;">Add / Edit Care Profile</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('person-modal')">✕</button>
+      </div>
+      <div class="field"><label>Name</label><input id="p-name" placeholder="e.g. Mom, Dad" /></div>
+      <div class="field">
+        <label>Relation</label>
+        <select id="p-relation">
+          <option>Mother</option><option>Father</option><option>Self</option><option>Spouse</option><option>Close One</option>
+        </select>
+      </div>
+      <div class="field"><label>Phone Number (with country code)</label><input id="p-phone" placeholder="e.g. +14155550100" /></div>
+      <div class="field">
+        <label>Call &amp; IVR Language</label>
+        <select id="p-lang">
+          <option value="EN">English</option>
+          <option value="TE">Telugu</option>
+          <option value="HI">Hindi</option>
+          <option value="TA">Tamil</option>
+          <option value="KN">Kannada</option>
+          <option value="ML">Malayalam</option>
+        </select>
+      </div>
+      <div class="field"><label>Custom Phone Call Greeting (Optional)</label><input id="p-greeting" placeholder="e.g. Mom, please take your medicine now" /></div>
+      <div id="person-msg" class="error-msg"></div>
+      <button class="btn btn-primary" style="width:100%;" id="btn-save-person">Save Profile</button>
+    </div>
+  </div>
+
+  <!-- ADD MEDICINE MODAL -->
+  <div class="modal-backdrop hidden" id="med-modal">
+    <div class="modal">
+      <div class="row-between" style="margin-bottom:10px;">
+        <h3 style="margin:0;">Add Medicine Reminder</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('med-modal')">✕</button>
+      </div>
+      <div class="field"><label>For Person</label><select id="m-person"></select></div>
+      <div class="field"><label>Medicine Name</label><input id="m-name" placeholder="e.g. Metformin 500mg" /></div>
+      <div class="field"><label>Dosage</label><input id="m-dosage" value="1 Tablet" /></div>
+      <div class="field"><label>Time</label><input id="m-time" type="time" value="08:30" /></div>
+      <div class="field">
+        <label>Alert Mode</label>
+        <select id="m-mode">
+          <option value="CALL_VOICE">Phone Call</option>
+          <option value="VOICE_ALARM">Voice Alarm</option>
+          <option value="GENTLE_CHIME">Gentle Chime</option>
+        </select>
+      </div>
+      <div id="med-msg" class="error-msg"></div>
+      <button class="btn btn-primary" style="width:100%;" id="btn-save-med">Save Reminder</button>
+    </div>
+  </div>
+
+  <!-- VOICE OTP RE-ENABLE MODAL -->
+  <div class="modal-backdrop hidden" id="otp-modal">
+    <div class="modal">
+      <div class="row-between" style="margin-bottom:10px;">
+        <h3 style="margin:0;">Re-enable Calls via Voice OTP</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('otp-modal')">✕</button>
+      </div>
+      <p id="otp-desc" style="font-size:14px;color:var(--muted);"></p>
+      <button class="btn btn-primary" style="width:100%;margin-bottom:12px;" id="btn-send-otp">Send Voice OTP Call</button>
+      <div class="field hidden" id="otp-input-wrap">
+        <label>6-Digit Voice OTP</label>
+        <input id="otp-code" maxlength="6" placeholder="123456" />
+      </div>
+      <div id="otp-msg" class="info-msg"></div>
+      <button class="btn btn-primary hidden" style="width:100%;" id="btn-verify-otp">Verify &amp; Re-enable</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div>MeDream is a medication reminder tool, not a medical device.</div>
+    <div style="margin-top:6px;">
+      <a href="https://appbuilder2k.github.io/medream-policies/privacy.html" target="_blank">Privacy Policy</a> •
+      <a href="https://appbuilder2k.github.io/medream-policies/terms.html" target="_blank">Terms &amp; Disclaimer</a> •
+      <a href="mailto:appbuilder2k@gmail.com">Support</a>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
