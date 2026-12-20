@@ -115,9 +115,9 @@ window.openCheckoutModal = (plan) => {
   $("checkout-account-email").textContent = state.user?.email || "Not signed in";
 
   $("checkout-stripe-status").innerHTML =
-    "You will be redirected to Stripe's encrypted checkout. Your plan activates on this account immediately after payment.";
+    "You will be redirected to Dodo Payments' encrypted checkout. Your plan activates on this account immediately after payment.";
   $("btn-checkout-pay").disabled = false;
-  $("btn-checkout-pay").textContent = `Pay ${isPro ? "$19.99/mo" : "$9.99/mo"} via Stripe`;
+  $("btn-checkout-pay").textContent = `Pay ${isPro ? "$19.99/mo" : "$9.99/mo"} Securely`;
   $("checkout-modal").classList.remove("hidden");
 };
 window.closeCheckoutModal = () => $("checkout-modal").classList.add("hidden");
@@ -160,7 +160,7 @@ $("btn-checkout-pay").onclick = async () => {
   const btn = $("btn-checkout-pay");
   const prevLabel = btn.textContent;
   btn.disabled = true;
-  btn.textContent = "Connecting to Stripe...";
+  btn.textContent = "Connecting to Checkout...";
   try {
     const { data: sess } = await supabase.auth.getSession();
     const token = sess.session?.access_token;
@@ -171,7 +171,7 @@ $("btn-checkout-pay").onclick = async () => {
       return;
     }
     const basePage = `${window.location.origin}${window.location.pathname}`;
-    const res = await fetch(`${SUPABASE_URL}/functions/v1/stripe-checkout`, {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/dodo-checkout`, {
       method: "POST",
       headers: {
         apikey: SUPABASE_ANON_KEY,
@@ -180,8 +180,7 @@ $("btn-checkout-pay").onclick = async () => {
       },
       body: JSON.stringify({
         plan,
-        successUrl: `${basePage}?checkout=success&plan=${plan}`,
-        cancelUrl: `${basePage}?checkout=cancel`,
+        returnUrl: `${basePage}?checkout=success&plan=${plan}`,
       }),
     });
     const json = await res.json();
@@ -189,9 +188,9 @@ $("btn-checkout-pay").onclick = async () => {
       window.location.href = json.url;
       return;
     }
-    $("checkout-stripe-status").innerHTML = `<span style="color:var(--rose);">${json.error || "Unable to start Stripe Checkout."}</span>`;
+    $("checkout-stripe-status").innerHTML = `<span style="color:var(--rose);">${json.error || "Unable to start Checkout."}</span>`;
   } catch (err) {
-    $("checkout-stripe-status").innerHTML = `<span style="color:var(--rose);">${err?.message || "Network error starting Stripe Checkout."}</span>`;
+    $("checkout-stripe-status").innerHTML = `<span style="color:var(--rose);">${err?.message || "Network error starting Checkout."}</span>`;
   } finally {
     btn.disabled = false;
     btn.textContent = prevLabel;
