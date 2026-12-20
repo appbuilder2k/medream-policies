@@ -85,7 +85,7 @@ window.startPaidFlow = (plan) => {
 
 window.openAuthModal = (signUp = false) => {
   state.isSignUpMode = signUp;
-  $("auth-title").textContent = signUp ? "Create MeDream Account" : "Sign In to MeDream";
+  $("auth-title").textContent = signUp ? "Create RingMyMed Account" : "Sign In to RingMyMed";
   $("auth-name-wrap").classList.toggle("hidden", !signUp);
   $("auth-terms-wrap").classList.toggle("hidden", !signUp);
   $("auth-email-label").textContent = signUp ? "Email" : "Email or Username";
