@@ -6,11 +6,27 @@ const SUPABASE_ANON_KEY =
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+function loadWaitlistedPlans() {
+  try {
+    const raw = localStorage.getItem("ringmymed_waitlist_plans");
+    return new Set(raw ? JSON.parse(raw) : []);
+  } catch (_) {
+    return new Set();
+  }
+}
+
+function saveWaitlistedPlans() {
+  try {
+    localStorage.setItem("ringmymed_waitlist_plans", JSON.stringify([...state.waitlistedPlans]));
+  } catch (_) {}
+}
+
 const state = {
   user: null,
   planTier: "FREE",
   paymentsLive: false,
   badgeText: "Payments Live Soon • Join Waitlist for 60% Off",
+  waitlistedPlans: loadWaitlistedPlans(),
   activeView: "landing", // "landing" | "dashboard"
   pendingCheckoutPlan: null, // "CARE_PLUS" | "CARE_PRO" | null
   people: [],
@@ -131,11 +147,19 @@ window.openCheckoutModal = (plan) => {
     $("btn-checkout-pay").disabled = false;
     $("btn-checkout-pay").textContent = `Pay ${isPro ? "$19.99/mo" : "$9.99/mo"} Securely`;
   } else {
-    $("checkout-badge-title").textContent = "Payments Live Soon • Early-Bird Waitlist";
-    $("checkout-stripe-status").innerHTML =
-      "Live payments are being finalized. Join the waitlist below to lock in <strong>60% off launch pricing</strong>—meanwhile, start free on the Dashboard with 5 Phone Call trials.";
+    const alreadyJoined = state.waitlistedPlans.has(plan);
+    $("checkout-badge-title").textContent = alreadyJoined
+      ? "✓ Already on VIP Waitlist"
+      : "Payments Live Soon • Early-Bird Waitlist";
+    $("checkout-stripe-status").innerHTML = alreadyJoined
+      ? `You're already on the VIP Waitlist for <strong>${isPro ? "Care Pro" : "Care Plus"}</strong>. We'll email you the moment live payments open.`
+      : "Live payments are being finalized. Join the waitlist below to lock in <strong>60% off launch pricing</strong>—meanwhile, start free on the Dashboard with 5 Phone Call trials.";
     $("waitlist-email").value = state.user?.email || "";
     $("waitlist-msg").textContent = "";
+    $("btn-join-waitlist").disabled = alreadyJoined;
+    $("btn-join-waitlist").textContent = alreadyJoined
+      ? `✓ Joined Waitlist (${isPro ? "Care Pro" : "Care Plus"})`
+      : "Join Waitlist & Lock 60% Off";
   }
   $("checkout-modal").classList.remove("hidden");
 };
@@ -173,12 +197,14 @@ $("btn-join-waitlist").onclick = async () => {
     return;
   }
   const btn = $("btn-join-waitlist");
+  const plan = state.selectedCheckoutPlan || "CARE_PLUS";
+  let joined = false;
   btn.disabled = true;
   btn.textContent = "Joining...";
   try {
     const { error } = await supabase.from("waitlist_leads").insert({
       email,
-      plan_interest: state.selectedCheckoutPlan || "CARE_PLUS",
+      plan_interest: plan,
       source: "web",
       user_id: state.user?.id || null,
     });
@@ -186,13 +212,19 @@ $("btn-join-waitlist").onclick = async () => {
       $("waitlist-msg").style.color = "var(--rose)";
       $("waitlist-msg").textContent = error.message;
     } else {
+      joined = true;
+      state.waitlistedPlans.add(plan);
+      saveWaitlistedPlans();
+      applyPaymentModeUi();
       $("waitlist-msg").style.color = "var(--teal)";
       $("waitlist-msg").textContent =
         "You're on the VIP Waitlist! We'll email you the moment live payments open.";
     }
   } finally {
-    btn.disabled = false;
-    btn.textContent = "Join Waitlist & Lock 60% Off";
+    btn.disabled = joined;
+    btn.textContent = joined
+      ? `✓ Joined Waitlist (${plan === "CARE_PRO" ? "Care Pro" : "Care Plus"})`
+      : "Join Waitlist & Lock 60% Off";
   }
 };
 
@@ -714,11 +746,24 @@ function applyPaymentModeUi() {
     $("btn-plan-plus").textContent = "Get Care Plus • $9.99";
     $("btn-plan-pro").textContent = "Go Care Pro • $19.99";
   } else {
-    $("santa-banner-text").textContent = state.badgeText;
-    $("santa-banner-cta").textContent = "Join Waitlist";
-    $("hero-status-pill").textContent = "PAYMENTS LIVE SOON • JOIN WAITLIST FOR LAUNCH OFFERS";
-    $("btn-plan-plus").textContent = "Join Waitlist • Lock $9.99/mo";
-    $("btn-plan-pro").textContent = "Join Waitlist • Lock $19.99/mo";
+    const plusJoined = state.waitlistedPlans.has("CARE_PLUS");
+    const proJoined = state.waitlistedPlans.has("CARE_PRO");
+    const anyJoined = plusJoined || proJoined;
+    $("santa-banner-text").textContent = anyJoined
+      ? "✓ You're on the VIP Waitlist • 60% Off Launch Pricing Locked"
+      : state.badgeText;
+    $("santa-banner-cta").textContent = anyJoined ? "Status" : "Join Waitlist";
+    $("hero-status-pill").textContent = anyJoined
+      ? "✓ VIP WAITLIST JOINED • PAYMENTS LIVE SOON"
+      : "PAYMENTS LIVE SOON • JOIN WAITLIST FOR LAUNCH OFFERS";
+    $("btn-plan-plus").disabled = plusJoined;
+    $("btn-plan-plus").textContent = plusJoined
+      ? "✓ Joined Waitlist • Care Plus"
+      : "Join Waitlist • Lock $9.99/mo";
+    $("btn-plan-pro").disabled = proJoined;
+    $("btn-plan-pro").textContent = proJoined
+      ? "✓ Joined Waitlist • Care Pro"
+      : "Join Waitlist • Lock $19.99/mo";
   }
 }
 
