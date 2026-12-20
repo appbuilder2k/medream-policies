@@ -342,9 +342,9 @@ async function loadDashboardData() {
   if (!state.user) return;
   const uid = state.user.id;
   const [profRes, pplRes, medRes, logRes, optRes] = await Promise.all([
-    supabase.from("caregiver_profiles").select("plan_tier").eq("user_id", uid).maybeSingle(),
-    supabase.from("person_profiles").select("*").eq("user_id", uid).order("local_id"),
-    supabase.from("medicines").select("*").eq("user_id", uid).order("local_id"),
+    supabase.from("caregiver_profiles").select("plan_tier").eq("user_id", uid).is("deleted_at", null).maybeSingle(),
+    supabase.from("person_profiles").select("*").eq("user_id", uid).is("deleted_at", null).order("local_id"),
+    supabase.from("medicines").select("*").eq("user_id", uid).is("deleted_at", null).order("local_id"),
     supabase.from("cloud_call_logs").select("*").eq("user_id", uid).order("created_at", { ascending: false }).limit(15),
     supabase.from("cloud_call_opt_outs").select("phone_number").eq("user_id", uid),
   ]);
@@ -478,8 +478,28 @@ window.editPerson = (localId) => {
 };
 
 window.deletePerson = async (localId) => {
-  if (!confirm("Remove this care profile?")) return;
-  await supabase.from("person_profiles").delete().eq("user_id", state.user.id).eq("local_id", localId);
+  const person = state.people.find((p) => p.local_id === localId);
+  const label = person?.name || "this care profile";
+  if (
+    !confirm(
+      `Delete ${label}?\n\nAll medicines, reminder schedules, and history for this profile will also be deleted. This action cannot be undone.`,
+    )
+  ) {
+    return;
+  }
+  const nowIso = new Date().toISOString();
+  await supabase
+    .from("medicines")
+    .update({ deleted_at: nowIso, is_active: false })
+    .eq("user_id", state.user.id)
+    .eq("person_id", localId)
+    .is("deleted_at", null);
+  await supabase
+    .from("person_profiles")
+    .update({ deleted_at: nowIso })
+    .eq("user_id", state.user.id)
+    .eq("local_id", localId)
+    .is("deleted_at", null);
   await loadDashboardData();
   renderApp();
 };
@@ -510,6 +530,7 @@ $("btn-save-person").onclick = async () => {
       phone,
       voice_language: $("p-lang").value,
       custom_call_message: $("p-greeting").value.trim(),
+      deleted_at: null,
     },
     { onConflict: "user_id,local_id" },
   );
@@ -540,20 +561,24 @@ $("btn-save-med").onclick = async () => {
   }
   const [h, min] = $("m-time").value.split(":").map(Number);
   const nextId = state.medicines.reduce((m, x) => Math.max(m, x.local_id || 0), 0) + 1;
-  const { error } = await supabase.from("medicines").insert({
-    user_id: state.user.id,
-    local_id: nextId,
-    person_id: Number($("m-person").value),
-    name,
-    dosage: $("m-dosage").value.trim() || "1 Dose",
-    vertical: "CUSTOM",
-    instruction: "ANY_TIME",
-    hour: Number.isFinite(h) ? h : 8,
-    minute: Number.isFinite(min) ? min : 0,
-    alert_mode: $("m-mode").value,
-    is_active: true,
-    stock_count: 30,
-  });
+  const { error } = await supabase.from("medicines").upsert(
+    {
+      user_id: state.user.id,
+      local_id: nextId,
+      person_id: Number($("m-person").value),
+      name,
+      dosage: $("m-dosage").value.trim() || "1 Dose",
+      vertical: "CUSTOM",
+      instruction: "ANY_TIME",
+      hour: Number.isFinite(h) ? h : 8,
+      minute: Number.isFinite(min) ? min : 0,
+      alert_mode: $("m-mode").value,
+      is_active: true,
+      stock_count: 30,
+      deleted_at: null,
+    },
+    { onConflict: "user_id,local_id" },
+  );
   if (error) {
     $("med-msg").textContent = error.message;
     return;
@@ -564,7 +589,12 @@ $("btn-save-med").onclick = async () => {
 };
 
 window.deleteMedicine = async (localId) => {
-  await supabase.from("medicines").delete().eq("user_id", state.user.id).eq("local_id", localId);
+  await supabase
+    .from("medicines")
+    .update({ deleted_at: new Date().toISOString(), is_active: false })
+    .eq("user_id", state.user.id)
+    .eq("local_id", localId)
+    .is("deleted_at", null);
   await loadDashboardData();
   renderApp();
 };
