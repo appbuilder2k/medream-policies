@@ -58,6 +58,12 @@ window.showDashboard = () => {
 };
 window.openAppDownloadModal = () => $("app-modal").classList.remove("hidden");
 window.closeModal = (id) => $(id).classList.add("hidden");
+window.toggleCardBody = (bodyId, btnId) => {
+  const el = $(bodyId);
+  const btn = $(btnId);
+  const isHidden = el.classList.toggle("hidden");
+  if (btn) btn.textContent = isHidden ? "Show" : "Hide";
+};
 
 // Unified conversion funnels
 window.startFreeFlow = () => {

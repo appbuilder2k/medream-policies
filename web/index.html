@@ -216,19 +216,28 @@
         <div class="card">
           <div class="row-between">
             <h3 style="margin:0;">People Under Care</h3>
-            <button class="btn btn-outline btn-sm" id="btn-refresh-all">Refresh</button>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-outline btn-sm" id="btn-refresh-all">Refresh</button>
+              <button class="btn btn-outline btn-sm" id="btn-toggle-people" onclick="toggleCardBody('people-list','btn-toggle-people')">Hide</button>
+            </div>
           </div>
           <div id="people-list"></div>
         </div>
 
         <div class="card">
-          <h3 style="margin:0;">Call History &amp; IVR Responses</h3>
-          <div id="call-logs-list"></div>
+          <div class="row-between">
+            <h3 style="margin:0;">Call History &amp; IVR Responses</h3>
+            <button class="btn btn-outline btn-sm" id="btn-toggle-logs" onclick="toggleCardBody('call-logs-list','btn-toggle-logs')">Show</button>
+          </div>
+          <div id="call-logs-list" class="hidden"></div>
         </div>
       </div>
 
       <div class="card" style="margin-top:16px;">
-        <h3 style="margin:0;">Scheduled Medicines</h3>
+        <div class="row-between">
+          <h3 style="margin:0;">Scheduled Medicines</h3>
+          <button class="btn btn-outline btn-sm" id="btn-toggle-meds" onclick="toggleCardBody('medicines-list','btn-toggle-meds')">Hide</button>
+        </div>
         <div id="medicines-list"></div>
       </div>
     </div>
