@@ -114,13 +114,10 @@ window.openCheckoutModal = (plan) => {
     : "Up to 4 care profiles, 60 real Phone Calls/month, and 2 auto-retries (Reg. $24.99/mo).";
   $("checkout-account-email").textContent = state.user?.email || "Not signed in";
 
-  const hasStripe = Boolean(STRIPE_PAYMENT_LINKS[plan]);
-  $("checkout-stripe-status").innerHTML = hasStripe
-    ? "You will be redirected to Stripe's encrypted checkout. Your plan activates on this account immediately after payment."
-    : "Stripe Payment Link is ready to be connected in <code>web/app.js</code> (<code>STRIPE_PAYMENT_LINKS</code>). Meanwhile you can use your 5 free Phone Call trials on the Dashboard.";
-  $("btn-checkout-pay").textContent = hasStripe
-    ? `Pay ${isPro ? "$19.99/mo" : "$9.99/mo"} via Stripe`
-    : "Stripe Checkout Not Linked Yet (Use Dashboard)";
+  $("checkout-stripe-status").innerHTML =
+    "You will be redirected to Stripe's encrypted checkout. Your plan activates on this account immediately after payment.";
+  $("btn-checkout-pay").disabled = false;
+  $("btn-checkout-pay").textContent = `Pay ${isPro ? "$19.99/mo" : "$9.99/mo"} via Stripe`;
   $("checkout-modal").classList.remove("hidden");
 };
 window.closeCheckoutModal = () => $("checkout-modal").classList.add("hidden");
@@ -149,16 +146,55 @@ $("btn-dash-upgrade").onclick = () => {
 };
 $("btn-goto-dash-from-landing").onclick = () => showDashboard();
 
-$("btn-checkout-pay").onclick = () => {
-  const baseUrl = STRIPE_PAYMENT_LINKS[state.selectedCheckoutPlan];
+$("btn-checkout-pay").onclick = async () => {
+  const plan = state.selectedCheckoutPlan;
+  const baseUrl = STRIPE_PAYMENT_LINKS[plan];
   if (baseUrl) {
     const sep = baseUrl.includes("?") ? "&" : "?";
     const emailParam = state.user?.email ? `prefilled_email=${encodeURIComponent(state.user.email)}&` : "";
     const refParam = state.user?.id ? `client_reference_id=${encodeURIComponent(state.user.id)}` : "";
     window.open(`${baseUrl}${sep}${emailParam}${refParam}`, "_blank");
-  } else {
-    closeCheckoutModal();
-    showDashboard();
+    return;
+  }
+
+  const btn = $("btn-checkout-pay");
+  const prevLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Connecting to Stripe...";
+  try {
+    const { data: sess } = await supabase.auth.getSession();
+    const token = sess.session?.access_token;
+    if (!token) {
+      closeCheckoutModal();
+      state.pendingCheckoutPlan = plan;
+      openAuthModal(false);
+      return;
+    }
+    const basePage = `${window.location.origin}${window.location.pathname}`;
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/stripe-checkout`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        plan,
+        successUrl: `${basePage}?checkout=success&plan=${plan}`,
+        cancelUrl: `${basePage}?checkout=cancel`,
+      }),
+    });
+    const json = await res.json();
+    if (res.ok && json.url) {
+      window.location.href = json.url;
+      return;
+    }
+    $("checkout-stripe-status").innerHTML = `<span style="color:var(--rose);">${json.error || "Unable to start Stripe Checkout."}</span>`;
+  } catch (err) {
+    $("checkout-stripe-status").innerHTML = `<span style="color:var(--rose);">${err?.message || "Network error starting Stripe Checkout."}</span>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = prevLabel;
   }
 };
 
@@ -582,6 +618,19 @@ $("btn-verify-otp").onclick = async () => {
   }
 };
 
-supabase.auth.getSession().then(({ data }) => {
-  if (data.session?.user) onSignedIn(data.session.user);
+supabase.auth.getSession().then(async ({ data }) => {
+  const params = new URLSearchParams(window.location.search);
+  const checkoutStatus = params.get("checkout");
+  if (checkoutStatus) {
+    window.history.replaceState({}, "", window.location.pathname);
+  }
+  if (data.session?.user) {
+    await onSignedIn(data.session.user);
+    if (checkoutStatus === "success") {
+      state.activeView = "dashboard";
+      await loadDashboardData();
+      renderApp();
+      alert(`Payment received! Your current plan is ${planLabel(state.planTier)}.`);
+    }
+  }
 });
