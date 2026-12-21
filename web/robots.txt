@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ringmymed.vercel.app/sitemap.xml
